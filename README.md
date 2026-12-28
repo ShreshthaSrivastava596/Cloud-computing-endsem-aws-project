@@ -3,8 +3,8 @@
 ## 1. Project overview
 
 - **Project name:** CampusDrive
-- **Name:** `<YOUR FULL NAME>`
-- **Roll number:** `<YOUR ROLL NUMBER>`
+- **Name:** Shreshtha Srivastava
+- **Roll number:** 2500320101114
 - **Problem chosen:** 3, CampusDrive
 - **Summary:** A multi-tenant file vault with quotas, versioning and expiring share links.
 
@@ -30,12 +30,12 @@ flowchart LR
     B --> S[(Object storage<br/>Supabase Storage)]
 ```
 
-| Layer | Technology and host | Service model | Why |
-|---|---|---|---|
-| Frontend | React (Vite) on Vercel | PaaS | Vercel builds and serves the app; we manage only the code |
-| Backend | Node.js and Express on Render | PaaS | Render runs the runtime, OS and HTTPS for us |
-| Database | Supabase Postgres | PaaS | Managed database with transactions for quota and version updates |
-| File storage | Supabase Storage (private bucket) | PaaS | Managed object storage; files survive restarts and redeploys |
+| Layer | Technology & cloud service | Platform it runs on | Service model | Why |
+|---|---|---|---|---|
+| Frontend | React (Vite) static SPA via Vercel | Vercel Hobby (global Edge CDN) | PaaS | Vercel builds and serves the app; we manage only the code |
+| Backend | Node.js & Express REST API via Render | Render Free Web Service (managed Linux container with HTTPS) | PaaS | Render runs the runtime, OS and HTTPS for us |
+| Database | PostgreSQL via Supabase Postgres | Supabase Free (managed Postgres hosted on AWS) | PaaS (DBaaS) | Managed database with transactions for quota and version updates |
+| File storage | Private bucket (`campusdrive`) via Supabase Storage | Supabase Free (S3-compatible object storage hosted on AWS) | PaaS (Object Storage) | Managed object storage; files survive restarts and redeploys |
 
 CampusDrive itself is **SaaS**: many tenants share one deployment on a public cloud.
 
@@ -138,12 +138,29 @@ Endpoints marked "Token" need the header `Authorization: Bearer <token>`. Worksp
 Example `/health` response:
 
 ```json
-{ "roll_no": "<YOUR ROLL NUMBER>", "problem": 3, "commit": "a1b2c3d" }
+{ "roll_no": "2500320101114", "problem": 3, "commit": "ab2f3c3" }
 ```
+
+### Deployment settings (free tier)
+
+1. **Database & Storage (Supabase):** Create a free project, copy the Postgres connection string (`DATABASE_URL`), project URL (`SUPABASE_URL`), and service role key (`SUPABASE_SERVICE_ROLE_KEY`), and create a **private** Storage bucket named `campusdrive`.
+2. **Backend (Render Web Service):**
+   - Root directory: `backend`
+   - Build command: `npm install`
+   - Start command: `npm start`
+   - Health check path: `/health`
+   - Environment variables: `NODE_ENV=production`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_BUCKET=campusdrive`, `JWT_SECRET`, `FRONTEND_URL` (your Vercel URL), `ROLL_NO=2500320101114`
+3. **Frontend (Vercel):**
+   - Root directory: `frontend`
+   - Framework preset: Vite (`npm run build`, output `dist`)
+   - Environment variable: `VITE_API_URL` (your Render backend URL)
 
 ## 7. Important links
 
-- **Live demo:** `<FRONTEND_URL>`
+> **Note:** Cloud deployments have not been provisioned from this environment yet. Replace the placeholders below with the actual URLs generated when you deploy to Vercel and Render.
+
+- **Frontend deploy link (Vercel):** `<FRONTEND_URL>` (format: `https://<your-project>.vercel.app`)
+- **Backend deploy link (Render):** `<BACKEND_URL>` (format: `https://<your-service>.onrender.com`)
 - **Health check:** `<BACKEND_URL>/health`
 - **GitHub repository:** https://github.com/ShreshthaSrivastava596/Cloud-computing-endsem-aws-project
 - **Demo video:** `<VIDEO_URL>`
